@@ -1,0 +1,49 @@
+name: web-strip
+version: 0.1.0
+description: >-
+  Hermes Web Strip — a local, keyless web_extract backend. It fetches the
+  page itself with httpx, strips HTML to readable text with the standard
+  library (no trafilatura), and — when the page is thin or failed — optionally
+  retries once through Jina Reader at r.jina.ai (no API key). X/Twitter URLs
+  go straight to Jina by default. Search is not supported; pair it with any
+  search provider. Private, loopback, link-local and cloud-metadata targets
+  are refused, and every redirect hop is re-checked before it is dialed.
+author: "@noblebrown-69"
+manifest_version: 2
+api_version: 1
+license: MIT
+homepage: https://github.com/noblebrown-69/hermes-web-strip
+requires_hermes: ">=0.23.0"
+tags:
+  - web
+  - extract
+  - jina
+platforms:
+  - linux
+  - macos
+  - windows
+python_dependencies: []
+kind: backend
+provides_web_providers:
+  - web_strip
+provides_tools: []
+provides_hooks: []
+config_schema:
+  jina_fallback:
+    type: bool
+    default: true
+    label: "Jina Reader fallback"
+    description: "When a direct fetch is thin or fails, retry once through https://r.jina.ai/ (no API key). The target URL is never sent to Jina if it fails the local SSRF gate."
+  x_jina_shortcut:
+    type: bool
+    default: true
+    label: "X/Twitter uses Jina first"
+    description: "Send x.com / twitter.com URLs straight to Jina Reader (anonymous scrapers almost always hit a login wall)."
+  timeout_seconds:
+    type: float
+    default: 25
+    label: "Per-request timeout (seconds)"
+  max_chars:
+    type: int
+    default: 120000
+    label: "Max extracted characters"
