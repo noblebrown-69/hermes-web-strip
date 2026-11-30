@@ -96,7 +96,7 @@ class DashboardRoutes(DashboardCase):
         o = self.api.overview()
         self.assertTrue(o["ok"])
         self.assertEqual(o["plugin"], "web-strip")
-        self.assertEqual(o["version"], "0.1.0")
+        self.assertEqual(o["version"], "0.1.1")
         self.assertTrue(o["config"]["jina_fallback"])
         self.assertTrue(o["config"]["x_jina_shortcut"])
         self.assertEqual(o["config"]["max_chars"], 120000)
@@ -148,7 +148,7 @@ class DashboardRoutes(DashboardCase):
         h = self.api.health()
         self.assertTrue(h["ok"])
         self.assertEqual(h["plugin"], "web-strip")
-        self.assertEqual(h["version"], "0.1.0")
+        self.assertEqual(h["version"], "0.1.1")
         self.assertEqual(h["label"], "Hermes Web Strip")
 
 
@@ -171,7 +171,7 @@ class DashboardHTTP(DashboardCase):
         self.assertEqual(b.status_code, 200)
         self.assertEqual(b.headers["content-type"], "image/png")
         self.assertEqual(b.content, (ROOT / "assets" / "banner.png").read_bytes())
-        self.assertEqual(self.client.get("/api/plugins/web-strip/health").json()["version"], "0.1.0")
+        self.assertEqual(self.client.get("/api/plugins/web-strip/health").json()["version"], "0.1.1")
 
     def test_no_write_routes_exposed(self):
         methods = {(sorted(r.methods)[0], r.path) for r in self.api.router.routes}

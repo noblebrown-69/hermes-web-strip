@@ -8,9 +8,13 @@ this plugin does not declare it as a dependency.
 """
 from __future__ import annotations
 
+import hashlib
+import importlib
+import importlib.util
 import sys
 import time
 from pathlib import Path
+from types import ModuleType
 from typing import Any, Dict, Optional
 
 from fastapi import APIRouter, Body, HTTPException
@@ -19,12 +23,55 @@ from fastapi.responses import FileResponse
 router = APIRouter()
 
 _ROOT = Path(__file__).resolve().parents[1]
-if str(_ROOT) not in sys.path:
-    sys.path.insert(0, str(_ROOT))
 
-from hermes_web_strip import __version__, provider  # noqa: E402
-from hermes_web_strip.config import PLUGIN_ID, load_settings, settings_from_hermes  # noqa: E402
-from hermes_web_strip.htmltext import html_to_text  # noqa: E402
+
+def _load_library() -> ModuleType:
+    """Import this install's ``hermes_web_strip`` package by path, under a private name.
+
+    The dashboard imports this file on its own, outside the plugin package, so a
+    relative import is not available. Putting the plugin folder on ``sys.path``
+    would let its files shadow Hermes' own top-level modules for the rest of the
+    process, so the package is loaded from its path instead, under a name unique
+    to this install (two profiles' installs never share module state).
+    """
+    pkg_dir = Path(__file__).resolve().parents[1] / "hermes_web_strip"
+    name = "_hermes_web_strip_" + hashlib.sha1(str(pkg_dir).encode()).hexdigest()[:12]
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(
+        name, pkg_dir / "__init__.py", submodule_search_locations=[str(pkg_dir)])
+    if spec is None or spec.loader is None:  # pragma: no cover - broken install
+        raise ImportError(f"cannot load {pkg_dir}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return module
+
+
+_lib = _load_library()
+
+
+def _lib_mod(sub: str) -> ModuleType:
+    return importlib.import_module("." + sub, _lib.__name__)
+
+
+def _lib_attr(name: str) -> Any:
+    try:
+        return getattr(_lib, name)
+    except AttributeError:
+        return _lib_mod(name)
+
+
+__version__ = _lib_attr("__version__")
+provider = _lib_attr("provider")
+PLUGIN_ID = _lib_mod("config").PLUGIN_ID
+load_settings = _lib_mod("config").load_settings
+settings_from_hermes = _lib_mod("config").settings_from_hermes
+html_to_text = _lib_mod("htmltext").html_to_text
 
 BANNER_PATH = _ROOT / "assets" / "banner.png"
 

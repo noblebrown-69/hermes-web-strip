@@ -3,7 +3,7 @@
   "label": "Web Strip",
   "description": "Hermes Web Strip — local HTML extract with an optional Jina fallback. Status, recent extracts and a sample-HTML or live test.",
   "icon": "Scissors",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "tab": {
     "path": "/web-strip",
     "position": "after:skills"

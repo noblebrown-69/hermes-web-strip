@@ -1,4 +1,4 @@
-/* Hermes Web Strip dashboard — plain IIFE, React from the dashboard SDK. v0.1.0
+/* Hermes Web Strip dashboard — plain IIFE, React from the dashboard SDK. v0.1.1
    Read-only: overview, sample HTML test (no network, no disk), artwork. No remote assets. */
 (function () {
   "use strict";

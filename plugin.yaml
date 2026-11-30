@@ -1,5 +1,5 @@
 name: web-strip
-version: 0.1.0
+version: 0.1.1
 description: >-
   Hermes Web Strip — a local, keyless web_extract backend. It fetches the
   page itself with httpx, strips HTML to readable text with the standard
